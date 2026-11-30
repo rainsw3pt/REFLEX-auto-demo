@@ -1,0 +1,1617 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>REFLEX — детейлинг-студия</title>
+  <style>
+    :root {
+      --bg: #0a0a0c;
+      --ink: #f2efe9;
+      --dim: #8f8b84;
+      --amber: #ff9d1c;
+      --amber-2: #ffc36b;
+      --line: #ffffff12;
+      --panel: #131316;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      overflow-x: hidden;
+      cursor: none;
+    }
+    a, button, input, select, label, details { cursor: none; }
+    .mono { font-family: 'Consolas', 'Courier New', monospace; }
+    ::selection { background: var(--amber); color: #0a0a0c; }
+
+    
+    #loader {
+      position: fixed; inset: 0;
+      background: var(--bg);
+      z-index: 200;
+      display: flex;
+      align-items: flex-end;
+      padding: 6vw;
+      transition: transform .8s cubic-bezier(.76,0,.24,1), visibility .8s;
+    }
+    #loader.done { transform: translateY(-100%); visibility: hidden; }
+    #loader .l-row {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    #loader .l-name {
+      font-size: clamp(40px, 8vw, 110px);
+      font-weight: 800;
+      letter-spacing: 4px;
+      color: #fff;
+      line-height: .9;
+    }
+    #loader .l-name i { font-style: normal; color: var(--amber); }
+    #loader .pct {
+      font-family: 'Consolas', monospace;
+      font-size: clamp(40px, 8vw, 110px);
+      font-weight: 800;
+      color: var(--amber);
+    }
+    #loader .l-bar {
+      position: absolute;
+      left: 0; bottom: 0;
+      height: 4px;
+      background: var(--amber);
+      width: 0%;
+    }
+    #loader .l-sub {
+      position: absolute;
+      top: 6vw; right: 6vw;
+      font-size: 12px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--dim);
+    }
+
+    
+    #bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3px;
+      background: var(--amber);
+      width: 0%;
+      z-index: 150;
+      box-shadow: 0 0 12px rgba(255,157,28,.7);
+    }
+
+    
+    #cur, #curRing {
+      position: fixed;
+      top: 0; left: 0;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 180;
+      transform: translate(-50%,-50%);
+    }
+    #cur {
+      width: 8px; height: 8px;
+      background: var(--amber);
+      transition: transform .08s, opacity .2s;
+    }
+    #curRing {
+      width: 38px; height: 38px;
+      border: 1px solid #ffffff55;
+      transition: transform .15s, border-color .2s, opacity .2s;
+    }
+    #curRing.big {
+      width: 70px; height: 70px;
+      border-color: var(--amber);
+      background: rgba(255,157,28,.08);
+    }
+    #cur.hide, #curRing.hide { opacity: 0; }
+    @media (hover: none) {
+      #cur, #curRing { display: none; }
+      body, a, button, input, select, label, details { cursor: auto; }
+    }
+
+    
+    .grain {
+      position: fixed; inset: 0;
+      z-index: 140;
+      pointer-events: none;
+      opacity: .5;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.04 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+   
+    header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 120;
+      padding: 22px 5vw;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: padding .3s, background .3s;
+    }
+    header.solid {
+      background: rgba(10,10,12,.86);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+      padding: 13px 5vw;
+    }
+    .brand { font-weight: 800; font-size: 22px; letter-spacing: 6px; color: #fff; text-decoration: none; }
+    .brand i { font-style: normal; color: var(--amber); }
+    .hclock {
+      font-family: 'Consolas', monospace;
+      font-size: 13px;
+      color: var(--dim);
+      letter-spacing: 2px;
+      border: 1px solid var(--line);
+      padding: 8px 16px;
+    }
+    .hclock b { color: var(--amber); }
+    nav.desk { display: flex; gap: 26px; }
+    nav.desk a { color: var(--dim); text-decoration: none; font-size: 14px; letter-spacing: 1px; transition: .2s; }
+    nav.desk a:hover { color: var(--amber); }
+    .burger {
+      display: none;
+      background: none;
+      border: 1px solid var(--dim);
+      border-radius: 4px;
+      width: 46px; height: 42px;
+      color: #fff; font-size: 17px;
+    }
+    .magnetic { display: inline-block; }
+
+    
+    section { padding: 110px 6vw; position: relative; }
+    .idx {
+      position: absolute;
+      left: 2.2vw; top: 110px;
+      font-family: 'Consolas', monospace;
+      font-size: 12px;
+      letter-spacing: 3px;
+      color: var(--dim);
+      writing-mode: vertical-rl;
+    }
+    .idx b { color: var(--amber); }
+    .wrap { max-width: 1200px; margin: 0 auto; }
+    .head { margin-bottom: 60px; max-width: 760px; }
+    .head small {
+      color: var(--amber); font-weight: 800;
+      letter-spacing: 4px; text-transform: uppercase;
+      font-size: 12px; display: inline-flex;
+      align-items: center; gap: 12px;
+    }
+    .head small::before { content: ""; width: 34px; height: 2px; background: var(--amber); }
+    .head h2 {
+      font-size: clamp(36px, 5.6vw, 68px);
+      font-weight: 800; line-height: 1.02;
+      color: #fff; margin-top: 14px;
+    }
+    .head h2 i { font-style: normal; color: transparent; -webkit-text-stroke: 1.5px var(--amber); }
+
+    
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-end;
+      padding: 140px 6vw 80px;
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 80% 30%, rgba(255,157,28,.10), transparent 48%),
+        radial-gradient(ellipse at 8% 90%, rgba(255,157,28,.05), transparent 55%);
+    }
+    #spot {
+      position: fixed;
+      width: 560px; height: 560px;
+      border-radius: 50%;
+      pointer-events: none;
+      background: radial-gradient(circle, rgba(255,157,28,.07), transparent 60%);
+      transform: translate(-50%,-50%);
+      z-index: 1;
+      left: -999px;
+    }
+    .hero h1 {
+      font-size: clamp(58px, 11vw, 158px);
+      font-weight: 800;
+      line-height: .92;
+      letter-spacing: -.015em;
+      color: #fff;
+      max-width: 1000px;
+      position: relative;
+      z-index: 3;
+    }
+    .hero h1 .w { display: inline-block; overflow: hidden; vertical-align: bottom; }
+    .hero h1 .ch { display: inline-block; transform: translateY(110%); transition: transform .9s cubic-bezier(.19,1,.22,1); }
+    .hero h1 em {
+      font-style: normal;
+      color: transparent;
+      background: linear-gradient(100deg, var(--amber), #ffd9a0 55%, var(--amber));
+      -webkit-background-clip: text; background-clip: text;
+    }
+    .hero h1 .ch.go { transform: none; }
+    .hero__row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 40px;
+      flex-wrap: wrap;
+      margin-top: 44px;
+      position: relative;
+      z-index: 3;
+    }
+    .hero__row p { max-width: 440px; color: var(--dim); font-size: 17px; }
+    .hero__row p b { color: var(--ink); }
+    .hbtns { display: flex; gap: 16px; flex-wrap: wrap; }
+    .btn-a, .btn-g {
+      padding: 18px 46px;
+      font-weight: 800; font-size: 13px;
+      letter-spacing: 2px; text-transform: uppercase;
+      text-decoration: none;
+      clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+      transition: background .25s, color .25s, box-shadow .25s;
+      display: inline-block;
+    }
+    .btn-a { background: var(--amber); color: #0a0a0c; }
+    .btn-a:hover { background: var(--amber-2); box-shadow: 0 0 34px rgba(255,157,28,.45); }
+    .btn-g { border: 1px solid #ffffff30; color: #fff; }
+    .btn-g:hover { border-color: var(--amber); color: var(--amber); }
+    .hero__meters {
+      position: absolute;
+      right: 6vw; top: 140px;
+      z-index: 2;
+      text-align: right;
+      font-family: 'Consolas', monospace;
+      font-size: 12px;
+      color: var(--dim);
+      letter-spacing: 2px;
+      line-height: 2;
+    }
+    .hero__meters b { color: var(--amber); }
+
+    
+    .ticker {
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      overflow: hidden;
+      padding: 16px 0;
+      white-space: nowrap;
+      background: #0d0d10;
+    }
+    .ticker span {
+      display: inline-block;
+      padding-left: 100%;
+      animation: run 30s linear infinite;
+      font-weight: 800;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      font-size: 14px;
+      color: #ffffffcc;
+    }
+    .ticker span i { font-style: normal; color: var(--amber); padding: 0 18px; }
+    @keyframes run { to { transform: translateX(-100%); } }
+
+    
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      border: 1px solid var(--line);
+      background: var(--panel);
+    }
+    .stat { padding: 46px 30px; border-right: 1px solid var(--line); position: relative; }
+    .stat:last-child { border-right: none; }
+    .stat::after {
+      content: "";
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(255,157,28,.09), transparent 60%);
+      opacity: 0; transition: .3s;
+    }
+    .stat:hover::after { opacity: 1; }
+    .stat b { display: block; font-size: 54px; font-weight: 800; color: #fff; line-height: 1; position: relative; }
+    .stat b i { font-style: normal; color: var(--amber); }
+    .stat span { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--dim); }
+
+    
+    .servs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 22px;
+      perspective: 900px;
+    }
+    .tcard {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      padding: 38px 32px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform .15s ease-out, border-color .25s;
+      will-change: transform;
+    }
+    .tcard:hover { border-color: #ffffff2b; }
+    .tcard::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(420px circle at var(--mx,50%) var(--my,50%), rgba(255,157,28,.09), transparent 45%);
+      opacity: 0; transition: .25s;
+      pointer-events: none;
+    }
+    .tcard:hover::before { opacity: 1; }
+    .tcard .n { font-family: 'Consolas', monospace; color: var(--amber); font-size: 13px; letter-spacing: 2px; margin-bottom: 60px; }
+    .tcard h3 { color: #fff; font-size: 22px; font-weight: 800; margin-bottom: 10px; }
+    .tcard p { font-size: 14px; color: var(--dim); margin-bottom: 22px; }
+    .tcard .price { font-family: 'Consolas', monospace; color: var(--amber); font-size: 17px; font-weight: 700; }
+    .tcard .price small { color: var(--dim); font-size: 12px; margin-left: 8px; }
+
+    
+    .calc {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: 1.2fr .8fr;
+    }
+    .calc__left { padding: 40px; border-right: 1px solid var(--line); }
+    .calc__left h3 { color: #fff; font-size: 20px; margin-bottom: 8px; }
+    .calc__left .note { font-size: 13px; color: var(--dim); margin-bottom: 26px; }
+    .opt {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      padding: 15px 14px;
+      border: 1px solid var(--line);
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: .2s;
+      user-select: none;
+    }
+    .opt:hover { border-color: #ffffff30; }
+    .opt.on { border-color: var(--amber); background: rgba(255,157,28,.06); }
+    .opt .nm { font-size: 15px; color: var(--ink); }
+    .opt .nm small { display: block; font-size: 12px; color: var(--dim); }
+    .opt .pr { font-family: 'Consolas', monospace; color: var(--amber); font-weight: 700; white-space: nowrap; }
+    .opt .box {
+      width: 22px; height: 22px;
+      border: 1.5px solid var(--dim);
+      flex-shrink: 0;
+      position: relative;
+      transition: .2s;
+    }
+    .opt.on .box { border-color: var(--amber); background: var(--amber); }
+    .opt.on .box::after {
+      content: "✓";
+      position: absolute; inset: 0;
+      display: grid; place-items: center;
+      color: #0a0a0c; font-size: 14px; font-weight: 800;
+    }
+    .calc__right {
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+      background: rgba(0,0,0,.25);
+    }
+    .calc__right .lbl { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--dim); }
+    .total {
+      font-size: clamp(44px, 6vw, 72px);
+      font-weight: 800;
+      color: #fff;
+      line-height: 1;
+      font-family: 'Consolas', monospace;
+    }
+    .total i { font-style: normal; color: var(--amber); font-size: .5em; }
+    .calc__right .eta { font-size: 13px; color: var(--dim); }
+    .calc__right .eta b { color: var(--amber); font-family: 'Consolas', monospace; }
+    .calc__right .btn-a { text-align: center; }
+
+    
+    .ba {
+      max-width: 940px;
+      margin: 0 auto;
+      height: 480px;
+      border: 1px solid var(--line);
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+      cursor: ew-resize;
+    }
+    .ba .after, .ba .before {
+      position: absolute; inset: 0;
+      display: flex; align-items: flex-end;
+    }
+    .ba .after {
+      background:
+        radial-gradient(ellipse at 72% 25%, rgba(255,196,110,.30), transparent 55%),
+        linear-gradient(115deg, #33333a, #101013 62%);
+    }
+    .ba .before {
+      background:
+        radial-gradient(ellipse at 38% 62%, rgba(118,112,102,.4), transparent 55%),
+        linear-gradient(115deg, #4d4b45, #24231f);
+      z-index: 2;
+      clip-path: inset(0 50% 0 0);
+    }
+    .ba .lbl {
+      font-family: 'Consolas', monospace;
+      font-size: 12px; letter-spacing: 3px;
+      text-transform: uppercase;
+      padding: 10px 16px; margin: 20px;
+      background: rgba(0,0,0,.55);
+      border: 1px solid #ffffff30;
+      color: #b9b3aa;
+    }
+    .ba .after .lbl { color: var(--amber); }
+    .ba .handle {
+      position: absolute; top: 0; bottom: 0; left: 50%;
+      width: 2px; background: var(--amber);
+      z-index: 3;
+      box-shadow: 0 0 18px rgba(255,157,28,.6);
+    }
+    .ba .knob {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%,-50%);
+      width: 54px; height: 54px; border-radius: 50%;
+      background: var(--amber); color: #0a0a0c;
+      display: grid; place-items: center;
+      font-weight: 800; z-index: 4;
+      box-shadow: 0 0 26px rgba(255,157,28,.55);
+    }
+    .ba-hint { text-align: center; color: var(--dim); font-size: 13px; margin-top: 16px; letter-spacing: 1px; }
+
+    
+    .proc { position: relative; max-width: 860px; }
+    .proc::before {
+      content: "";
+      position: absolute;
+      left: 27px; top: 10px; bottom: 10px;
+      width: 1px;
+      background: #ffffff1c;
+    }
+    #procFill {
+      position: absolute;
+      left: 27px; top: 10px;
+      width: 1px; height: 0%;
+      background: var(--amber);
+      box-shadow: 0 0 10px rgba(255,157,28,.8);
+      transition: height .1s linear;
+    }
+    .pstep {
+      display: grid;
+      grid-template-columns: 56px 1fr;
+      gap: 30px;
+      padding: 30px 0;
+      position: relative;
+    }
+    .pstep .dot {
+      width: 56px; height: 56px;
+      border: 1px solid #ffffff24;
+      background: var(--bg);
+      display: grid; place-items: center;
+      font-family: 'Consolas', monospace;
+      color: var(--dim);
+      font-weight: 700;
+      transition: .3s;
+      position: relative;
+      z-index: 2;
+    }
+    .pstep.lit .dot {
+      border-color: var(--amber);
+      color: var(--amber);
+      box-shadow: 0 0 22px rgba(255,157,28,.35);
+    }
+    .pstep h3 { color: #fff; font-size: 20px; margin-bottom: 6px; }
+    .pstep p { font-size: 14px; color: var(--dim); max-width: 560px; }
+    .pstep .t { font-family: 'Consolas', monospace; font-size: 12px; color: var(--amber); letter-spacing: 1px; margin-top: 8px; display: inline-block; }
+
+    
+    .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 30px; }
+    .filters button {
+      padding: 11px 24px;
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--dim);
+      font-size: 12px; letter-spacing: 2px; text-transform: uppercase;
+      transition: .22s;
+    }
+    .filters button.on, .filters button:hover { border-color: var(--amber); color: var(--amber); }
+    .gal {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+    }
+    .shot {
+      height: 240px;
+      border: 1px solid var(--line);
+      position: relative;
+      overflow: hidden;
+      transition: .3s;
+    }
+    .shot.hide { display: none; }
+    .shot .img { position: absolute; inset: 0; transition: transform .6s cubic-bezier(.2,.7,.3,1); }
+    .shot:hover .img { transform: scale(1.07); }
+    .shot:nth-child(1) .img { background: radial-gradient(circle at 72% 28%, #6b4a2a, #161619 72%); }
+    .shot:nth-child(2) .img { background: radial-gradient(circle at 28% 72%, #35414d, #101014 72%); }
+    .shot:nth-child(3) .img { background: radial-gradient(circle at 60% 60%, #57304a, #131316 72%); }
+    .shot:nth-child(4) .img { background: radial-gradient(circle at 40% 30%, #3d4a2f, #0f0f12 72%); }
+    .shot:nth-child(5) .img { background: radial-gradient(circle at 65% 65%, #4d3d2f, #121215 72%); }
+    .shot:nth-child(6) .img { background: radial-gradient(circle at 35% 45%, #2f3d4d, #101013 72%); }
+    .shot::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(0,0,0,.78)); }
+    .shot .cap { position: absolute; bottom: 0; left: 0; right: 0; padding: 18px 22px; z-index: 2; }
+    .shot .cap b { color: #fff; display: block; font-size: 16px; }
+    .shot .cap span { font-family: 'Consolas', monospace; font-size: 11px; color: var(--amber); letter-spacing: 2px; text-transform: uppercase; }
+    .shot .zoom {
+      position: absolute; top: 16px; right: 16px;
+      z-index: 2;
+      width: 40px; height: 40px;
+      border: 1px solid #ffffff40;
+      color: #fff;
+      display: grid; place-items: center;
+      background: rgba(0,0,0,.4);
+      opacity: 0; transition: .25s;
+    }
+    .shot:hover .zoom { opacity: 1; }
+    #lightbox {
+      position: fixed; inset: 0;
+      background: rgba(5,5,6,.94);
+      z-index: 160;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 18px;
+    }
+    #lightbox.open { display: flex; }
+    #lbImg {
+      width: min(86vw, 900px);
+      height: min(64vh, 560px);
+      background: radial-gradient(circle at 50% 40%, #4d3d2f, #0d0d10 75%);
+      border: 1px solid #ffffff22;
+    }
+    #lbCap { color: var(--dim); font-size: 14px; letter-spacing: 1px; }
+    #lbCap b { color: #fff; }
+    #lbClose {
+      position: absolute; top: 26px; right: 30px;
+      font-size: 30px; color: #fff;
+      background: none; border: none;
+    }
+    #lbNav {
+      display: flex; gap: 14px;
+    }
+    #lbNav button {
+      width: 50px; height: 50px;
+      border-radius: 50%;
+      border: 1px solid #ffffff30;
+      background: none; color: #fff;
+      font-size: 18px;
+    }
+    #lbNav button:hover { border-color: var(--amber); color: var(--amber); }
+
+    
+    .reviews { background: linear-gradient(160deg, #13130f, #0a0a0c 70%); }
+    .deck { position: relative; max-width: 720px; height: 380px; margin: 0 auto; }
+    .revcard {
+      position: absolute;
+      inset: 0;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      padding: 44px;
+      transition: transform .55s cubic-bezier(.2,.7,.3,1), opacity .55s;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .revcard .q { font-size: clamp(17px, 2.2vw, 22px); font-weight: 600; color: #fff; line-height: 1.5; margin-bottom: 24px; }
+    .revcard .who { font-weight: 800; color: #fff; }
+    .revcard .car { font-family: 'Consolas', monospace; font-size: 12px; color: var(--amber); letter-spacing: 2px; margin-top: 4px; }
+    .revcard .stars { color: var(--amber); letter-spacing: 4px; margin-top: 12px; }
+    .revcard .ix {
+      position: absolute; top: 22px; right: 26px;
+      font-family: 'Consolas', monospace;
+      font-size: 12px; color: var(--dim);
+      letter-spacing: 2px;
+    }
+    .revcard.back1 { transform: translateY(22px) scale(.94); opacity: .5; z-index: 1; }
+    .revcard.back2 { transform: translateY(44px) scale(.88); opacity: .25; z-index: 0; }
+    .revcard.front { z-index: 5; }
+    .revcard.off { opacity: 0; transform: translateX(120px) scale(.9) rotate(3deg); z-index: 4; }
+    .deck-nav { display: flex; justify-content: center; gap: 16px; margin-top: 34px; }
+    .deck-nav button {
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      border: 1px solid #ffffff2e;
+      background: transparent; color: #fff;
+      font-size: 18px;
+      transition: .22s;
+    }
+    .deck-nav button:hover { border-color: var(--amber); color: var(--amber); }
+
+    
+    .faq { max-width: 820px; margin: 0 auto; }
+    details { border-bottom: 1px solid var(--line); padding: 26px 6px; }
+    summary {
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      gap: 22px;
+      align-items: center;
+      color: #fff;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary .plus { color: var(--amber); font-size: 26px; transition: .25s; flex-shrink: 0; }
+    details[open] summary .plus { transform: rotate(45deg); }
+    details .a { max-height: 0; overflow: hidden; transition: max-height .4s ease; color: var(--dim); font-size: 15px; }
+    details .a > div { padding: 16px 0 4px; }
+    details[open] .a { max-height: 300px; }
+
+    
+    .book {
+      background:
+        radial-gradient(ellipse at 85% 15%, rgba(255,157,28,.10), transparent 50%),
+        var(--panel);
+      border-top: 1px solid var(--line);
+    }
+    .book-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: start; }
+    .book-info h2 { font-size: clamp(34px, 4.6vw, 56px); font-weight: 800; color: #fff; line-height: 1.04; margin: 14px 0 18px; }
+    .book-info h2 i { font-style: normal; color: transparent; -webkit-text-stroke: 1.5px var(--amber); }
+    .book-info > p { color: var(--dim); margin-bottom: 28px; max-width: 460px; }
+    .c-row { padding: 16px 0; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+    .c-row b { color: #fff; font-size: 15px; }
+    .c-row span { color: var(--dim); font-size: 14px; text-align: right; }
+    .c-row a { color: var(--amber); text-decoration: none; }
+
+    .wizard {
+      background: rgba(0,0,0,.3);
+      border: 1px solid var(--line);
+      padding: 38px;
+      position: sticky;
+      top: 110px;
+    }
+    .w-steps {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 30px;
+    }
+    .w-steps span {
+      flex: 1;
+      height: 3px;
+      background: #ffffff1c;
+      transition: .35s;
+    }
+    .w-steps span.done { background: var(--amber); box-shadow: 0 0 8px rgba(255,157,28,.5); }
+    .w-tit { font-size: 20px; color: #fff; font-weight: 800; margin-bottom: 4px; }
+    .w-sub { font-size: 13px; color: var(--dim); margin-bottom: 26px; }
+    .w-page { display: none; }
+    .w-page.on { display: block; animation: fadeUp .35s ease; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } }
+    .w-page label { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--dim); display: block; margin-bottom: 8px; }
+    .w-page input, .w-page select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid #ffffff22;
+      color: #fff;
+      padding: 15px 16px;
+      font-size: 16px;
+      outline: none;
+      margin-bottom: 18px;
+      font-family: inherit;
+    }
+    .w-page input:focus, .w-page select:focus { border-color: var(--amber); }
+    .w-page input.err { border-color: #ff4d4d; }
+    .w-page select option { background: var(--panel); }
+    .chips { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+    .chips button {
+      padding: 11px 20px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--dim);
+      font-size: 13px;
+      transition: .2s;
+    }
+    .chips button.on { border-color: var(--amber); color: var(--amber); background: rgba(255,157,28,.07); }
+    .w-nav { display: flex; gap: 12px; margin-top: 8px; }
+    .w-nav .back {
+      background: transparent;
+      border: 1px solid #ffffff28;
+      color: var(--dim);
+      padding: 15px 26px;
+      font-size: 13px;
+      letter-spacing: 1px;
+    }
+    .w-nav .next {
+      flex: 1;
+      background: var(--amber);
+      color: #0a0a0c;
+      border: none;
+      padding: 16px;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+    }
+    .w-nav .next:hover { background: var(--amber-2); }
+    .w-nav .back:hover { border-color: var(--amber); color: var(--amber); }
+    .w-err { color: #ff6b6b; font-size: 13px; display: none; margin-bottom: 12px; }
+    .w-err.show { display: block; }
+    .w-summary div { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px dashed var(--line); font-size: 14px; }
+    .w-summary div span:first-child { color: var(--dim); }
+    .w-summary div span:last-child { color: #fff; }
+    .w-done { text-align: center; padding: 30px 0 10px; display: none; }
+    .w-done.show { display: block; animation: fadeUp .4s ease; }
+    .w-done .big-check {
+      width: 74px; height: 74px;
+      border-radius: 50%;
+      border: 2px solid var(--amber);
+      color: var(--amber);
+      display: grid; place-items: center;
+      font-size: 34px;
+      margin: 0 auto 20px;
+      box-shadow: 0 0 30px rgba(255,157,28,.3);
+    }
+    .w-done h3 { color: #fff; font-size: 24px; margin-bottom: 8px; }
+    .w-done p { color: var(--dim); font-size: 14px; }
+
+   
+    #toasts {
+      position: fixed;
+      bottom: 26px; left: 50%;
+      transform: translateX(-50%);
+      z-index: 190;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: center;
+    }
+    .toast {
+      background: var(--panel);
+      border: 1px solid var(--amber);
+      color: #fff;
+      padding: 14px 26px;
+      font-size: 14px;
+      box-shadow: 0 10px 40px rgba(0,0,0,.5), 0 0 20px rgba(255,157,28,.15);
+      animation: tIn .35s ease;
+      white-space: nowrap;
+    }
+    .toast b { color: var(--amber); }
+    @keyframes tIn { from { opacity: 0; transform: translateY(16px); } }
+
+   
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 34px 6vw;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 12px;
+      letter-spacing: 1px;
+      color: var(--dim);
+      align-items: center;
+    }
+    footer .f-big {
+      font-size: clamp(30px, 6vw, 64px);
+      font-weight: 800;
+      color: transparent;
+      -webkit-text-stroke: 1px #ffffff30;
+      letter-spacing: 4px;
+      user-select: none;
+    }
+    footer b { color: #fff; letter-spacing: 5px; }
+    footer i { font-style: normal; color: var(--amber); }
+
+    
+    .reveal { opacity: 0; transform: translateY(40px); transition: opacity .8s cubic-bezier(.2,.7,.3,1), transform .8s cubic-bezier(.2,.7,.3,1); }
+    .reveal.vis { opacity: 1; transform: none; }
+    .d1 { transition-delay: .1s; } .d2 { transition-delay: .2s; } .d3 { transition-delay: .3s; }
+
+    nav.mob {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(10,10,12,.98);
+      z-index: 130;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+    }
+    nav.mob.open { display: flex; }
+    nav.mob a { color: #fff; text-decoration: none; font-size: 22px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; }
+    nav.mob a:hover { color: var(--amber); }
+    nav.mob .close { position: absolute; top: 26px; right: 26px; font-size: 30px; background: none; border: none; color: #fff; }
+
+    @media (max-width: 960px) {
+      nav.desk, .hclock { display: none; }
+      .burger { display: block; }
+      .idx { display: none; }
+      .calc { grid-template-columns: 1fr; }
+      .calc__left { border-right: none; border-bottom: 1px solid var(--line); }
+      .book-grid { grid-template-columns: 1fr; }
+      .wizard { position: static; }
+      .ba { height: 330px; }
+      .deck { height: 460px; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      .stat:nth-child(2n) { border-right: none; }
+      .stat:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+      .hero__meters { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  
+  <div id="loader">
+    <div class="l-sub">детейлинг-студия · запускаем интерфейс</div>
+    <div class="l-row">
+      <div class="l-name">REFLEX<i>.</i></div>
+      <div class="pct" id="pct">0%</div>
+    </div>
+    <div class="l-bar" id="lBar"></div>
+  </div>
+
+  <div id="bar"></div>
+  <div id="cur"></div>
+  <div id="curRing"></div>
+  <div class="grain"></div>
+  <div id="spot"></div>
+
+  <header id="hdr">
+    <a class="brand" href="#top">REFLEX<i>.</i></a>
+    <nav class="desk">
+      <a href="#services">Услуги</a>
+      <a href="#calc">Калькулятор</a>
+      <a href="#ba">До/После</a>
+      <a href="#work">Работы</a>
+      <a href="#reviews">Отзывы</a>
+    </nav>
+    <div class="hclock mono">Урал · <b id="clock">00:00:00</b></div>
+    <a href="#book" class="btn-a magnetic" style="padding:14px 30px;">Записаться</a>
+    <button class="burger" id="burger">☰</button>
+  </header>
+
+  <nav class="mob" id="mobNav">
+    <button class="close" id="mobClose">✕</button>
+    <a href="#services">Услуги</a>
+    <a href="#calc">Калькулятор</a>
+    <a href="#ba">До/После</a>
+    <a href="#work">Работы</a>
+    <a href="#reviews">Отзывы</a>
+    <a href="#book">Записаться</a>
+  </nav>
+
+  
+  <section class="hero" id="top" style="padding-bottom: 80px;">
+    <div class="hero__meters">
+      статус бокса: <b>свободен</b><br>
+      ближайшее окно: <b>2 дня</b><br>
+      запись открыта: <b>да</b>
+    </div>
+    <div class="wrap" style="max-width:1200px;">
+      <h1 id="heroTitle" data-text="Вернём лаку его первое утро"></h1>
+      <div class="hero__row">
+        <p>Студия детейлинга полного цикла: <b>полировка, керамика, PPF и химчистка.</b> Один бокс — одна машина — один мастер. Никакой очереди из пяти авто в одном боксе.</p>
+        <div class="hbtns">
+          <a href="#calc" class="btn-a magnetic">Рассчитать стоимость</a>
+          <a href="#ba" class="btn-g magnetic">Убедиться до/после</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  
+  <div class="ticker">
+    <span>полировка кузова<i>◆</i>керамика до 3 лет<i>◆</i>ppf-антигравий<i>◆</i>химчистка салона<i>◆</i>гидрофоб стёкол<i>◆</i>детейлинг-мойка<i>◆</i>полировка кузова<i>◆</i>керамика до 3 лет<i>◆</i>ppf-антигравий<i>◆</i></span>
+  </div>
+
+  
+  <section>
+    <div class="idx">02 <b>/</b> телеметрия</div>
+    <div class="wrap">
+      <div class="stats reveal">
+        <div class="stat"><b><i data-count="7">0</i></b><span>лет в детейлинге</span></div>
+        <div class="stat"><b><span data-count="2400">0</span></b><span>авто прошли студию</span></div>
+        <div class="stat"><b><span data-count="5">0</span><i> лет</i></b><span>гарантии на керамику</span></div>
+        <div class="stat"><b><span data-count="98">0</span><i>%</i></b><span>возвращаются снова</span></div>
+      </div>
+    </div>
+  </section>
+
+ 
+  <section id="services">
+    <div class="idx">03 <b>/</b> услуги</div>
+    <div class="wrap">
+      <div class="head reveal">
+        <small>03 — услуги</small>
+        <h2>Шесть дисциплин, <i>один стандарт</i></h2>
+      </div>
+      <div class="servs">
+        <div class="tcard reveal tilt">
+          <div class="n">/01</div>
+          <h3>Детейлинг-мойка</h3>
+          <p>Трёхфазная мойка, дегидратор, чистка швов и арок. Фундамент, без которого полировка бессмысленна.</p>
+          <div class="price">от 3 500 ₽<small>легковой</small></div>
+        </div>
+        <div class="tcard reveal d1 tilt">
+          <div class="n">/02</div>
+          <h3>Восстановительная полировка</h3>
+          <p>Убираем риски и паутинку. Замер толщины лака на каждом элементе — работаем по цифрам, не «на глаз».</p>
+          <div class="price">от 12 000 ₽<small>кузов</small></div>
+        </div>
+        <div class="tcard reveal d2 tilt">
+          <div class="n">/03</div>
+          <h3>Керамическое покрытие</h3>
+          <p>До 3 слоёв с гидрофобом. Вода скатывается шариками, грязь почти не держится на лаке.</p>
+          <div class="price">от 24 000 ₽<small>с подготовкой</small></div>
+        </div>
+        <div class="tcard reveal tilt">
+          <div class="n">/04</div>
+          <h3>Химчистка салона</h3>
+          <p>Экстрактор, пар и разбор до основания сидений. Берём пятна, которые «невозможные».</p>
+          <div class="price">от 9 500 ₽<small>салон</small></div>
+        </div>
+        <div class="tcard reveal d1 tilt">
+          <div class="n">/05</div>
+          <h3>PPF-антигравий</h3>
+          <p>Полиуретан на зоны риска: капот, фары, двери. Самозаживление царапин от тепла.</p>
+          <div class="price">от 38 000 ₽<small>передняя часть</small></div>
+        </div>
+        <div class="tcard reveal d2 tilt">
+          <div class="n">/06</div>
+          <h3>Фары и стёкла</h3>
+          <p>Полировка оптики, защитный лак, гидрофоб на стёкла. Свет ярче, дождь не мешает.</p>
+          <div class="price">от 3 900 ₽<small>пара фар</small></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  
+  <section id="calc">
+    <div class="idx">04 <b>/</b> калькулятор</div>
+    <div class="wrap">
+      <div class="head reveal">
+        <small>04 — калькулятор</small>
+        <h2>Собери своё <i>ТО</i> — цена сразу</h2>
+      </div>
+      <div class="calc reveal" id="calcBox">
+        <div class="calc__left">
+          <h3>Выбери работы</h3>
+          <div class="note">Кликай по позициям — итог пересчитается в реальном времени</div>
+          <div id="optList"></div>
+        </div>
+        <div class="calc__right">
+          <div>
+            <div class="lbl">Предварительная смета</div>
+            <div class="total"><span id="totalVal">0</span> <i>₽</i></div>
+          </div>
+          <div class="eta">Срок работ: примерно <b id="etaVal">— </b></div>
+          <div class="eta" style="margin-top:-10px;">Скидка за комплекс: <b id="discVal">0%</b></div>
+          <a href="#book" class="btn-a magnetic" id="calcCta">Записаться с этой сметой</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+ 
+  <section id="ba">
+    <div class="idx">05 <b>/</b> разница</div>
+    <div class="wrap">
+      <div class="head reveal" style="text-align:center; margin-inline:auto;">
+        <small>05 — до и после</small>
+        <h2>Потянy ползунок <i>рукой</i></h2>
+      </div>
+      <div class="ba reveal" id="baBox">
+        <div class="after"><span class="lbl">после reflex</span></div>
+        <div class="before" id="baBefore"><span class="lbl">до</span></div>
+        <div class="handle" id="baHandle"></div>
+        <div class="knob" id="baKnob">↔</div>
+      </div>
+      <p class="ba-hint">Слева — состояние после трёх лет городской эксплуатации. Справа — после полировки в два этапа и керамики</p>
+    </div>
+  </section>
+
+  
+  <section>
+    <div class="idx">06 <b>/</b> процесс</div>
+    <div class="wrap">
+      <div class="head reveal">
+        <small>06 — процесс</small>
+        <h2>Пять шагов <i>без магии</i></h2>
+      </div>
+      <div class="proc" id="proc">
+        <div id="procFill"></div>
+        <div class="pstep reveal">
+          <div class="dot">01</div>
+          <div><h3>Приём и осмотр</h3><p>Замер толщины лака по всем панелям, фотопротокол состояния. Ты видишь цифры до начала работ.</p><span class="t">⏱ 30 мин</span></div>
+        </div>
+        <div class="pstep reveal">
+          <div class="dot">02</div>
+          <div><h3>Детейлинг-мойка</h3><p>Трёхфазная мойка и обезжиривание. Кузов готов к «хирургии».</p><span class="t">⏱ 2–3 часа</span></div>
+        </div>
+        <div class="pstep reveal">
+          <div class="dot">03</div>
+          <div><h3>Деконтаминация</h3><p>Глина и химия убирают битум, металлическую пыль и налёт.</p><span class="t">⏱ 1–2 часа</span></div>
+        </div>
+        <div class="pstep reveal">
+          <div class="dot">04</div>
+          <div><h3>Полировка</h3><p>Абразивная и финишная. Снимаем дефекты, а не лишний лак.</p><span class="t">⏱ 6–12 часов</span></div>
+        </div>
+        <div class="pstep reveal">
+          <div class="dot">05</div>
+          <div><h3>Защита и сдача</h3><p>Керамика, финальный осмотр при свете, фотосессия результата.</p><span class="t">⏱ 2–4 часа</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  
+  <section id="work">
+    <div class="idx">07 <b>/</b> портфолио</div>
+    <div class="wrap">
+      <div class="head reveal">
+        <small>07 — работы</small>
+        <h2>Свежие <i>рефлексы</i></h2>
+      </div>
+      <div class="filters reveal">
+        <button class="on" data-f="all">Все</button>
+        <button data-f="polish">Полировка</button>
+        <button data-f="ceramic">Керамика</button>
+        <button data-f="interior">Салон</button>
+      </div>
+      <div class="gal" id="gal"></div>
+    </div>
+  </section>
+
+  
+  <section class="reviews" id="reviews">
+    <div class="idx" style="color:var(--dim);">08 <b>/</b> отзывы</div>
+    <div class="wrap">
+      <div class="head reveal" style="text-align:center; margin-inline:auto;">
+        <small>08 — отзывы</small>
+        <h2>Колода <i>владельцев</i></h2>
+      </div>
+      <div class="deck reveal" id="deck"></div>
+      <div class="deck-nav">
+        <button id="revPrev" aria-label="Назад">←</button>
+        <button id="revNext" aria-label="Вперёд">→</button>
+      </div>
+    </div>
+  </section>
+
+  
+  <section>
+    <div class="idx">09 <b>/</b> вопросы</div>
+    <div class="wrap">
+      <div class="head reveal">
+        <small>09 — вопросы</small>
+        <h2>Спрашивают <i>перед записью</i></h2>
+      </div>
+      <div class="faq">
+        <details class="reveal" open>
+          <summary>Сколько живёт керамическое покрытие?<span class="plus">+</span></summary>
+          <div class="a"><div>Один слой — до 12 месяцев, три слоя — до 3 лет. Срок зависит от эксплуатации: выдаём памятку по уходу и показываем, как мыть правильно.</div></div>
+        </details>
+        <details class="reveal">
+          <summary>Не «сотрётся» ли лак при полировке?<span class="plus">+</span></summary>
+          <div class="a"><div>Замеряем толщину лака до начала работ и подбираем абразив под каждую панель. Снимать больше 15% толщины запрещаем себе сами.</div></div>
+        </details>
+        <details class="reveal">
+          <summary>Сколько машин в работе одновременно?<span class="plus">+</span></summary>
+          <div class="a"><div>Не больше двух в день. Каждый автомобиль стоит в отдельном боксе, за него отвечает один мастер от приёма до сдачи.</div></div>
+        </details>
+        <details class="reveal">
+          <summary>Даёте ли гарантию?<span class="plus">+</span></summary>
+          <div class="a"><div>На керамику — до 3 лет, на полировку — 6 месяцев, на PPF — пожизненно от отслоения и пожелтения. Всё фиксируем в договоре.</div></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  
+  <section class="book" id="book">
+    <div class="idx">10 <b>/</b> запись</div>
+    <div class="wrap book-grid">
+      <div class="book-info reveal">
+        <small style="color:var(--amber); font-weight:800; letter-spacing:4px; text-transform:uppercase; font-size:12px;">10 — запись</small>
+        <h2>Твоя машина достойна <i>этого отражения</i></h2>
+        <p>Три шага — и окно забронировано. Администратор подтвердит запись звонком в течение часа.</p>
+        <div class="c-row"><b>Адрес</b><span>г. Еманжелинск, ул. Железнодорожная, 3<br>бокс № 2, ворота с надписью REFLEX</span></div>
+        <div class="c-row"><b>Часы</b><span>пн–сб: 9:00 — 21:00 · вс: по записи</span></div>
+        <div class="c-row"><b>Телефон</b><span><a href="tel:+79000000000">+7 (900) 000-00-00</a></span></div>
+        <div class="c-row"><b>Написать</b><span><a href="https://t.me/reflex_detailing" target="_blank" rel="noopener">Telegram</a> · <a href="https://wa.me/79000000000" target="_blank" rel="noopener">WhatsApp</a></span></div>
+      </div>
+
+      <form class="wizard reveal d1" id="wizard" novalidate>
+        <div class="w-steps" id="wSteps"><span class="done"></span><span></span><span></span></div>
+
+        
+        <div class="w-page on" data-page="0">
+          <div class="w-tit">Что делаем с машиной?</div>
+          <div class="w-sub">можно выбрать несколько вариантов</div>
+          <div class="chips" id="wServices">
+            <button type="button" data-n="Детейлинг-мойка" data-p="3500">Мойка</button>
+            <button type="button" data-n="Полировка" data-p="12000">Полировка</button>
+            <button type="button" data-n="Керамика" data-p="24000">Керамика</button>
+            <button type="button" data-n="Химчистка" data-p="9500">Химчистка</button>
+            <button type="button" data-n="PPF" data-p="38000">PPF</button>
+            <button type="button" data-n="Фары" data-p="3900">Фары</button>
+          </div>
+          <div class="w-err" id="wErr0">Выберите хотя бы одну услугу</div>
+        </div>
+
+       
+        <div class="w-page" data-page="1">
+          <div class="w-tit">Машина и дата</div>
+          <div class="w-sub">чтобы мы заранее подготовили бокс и материалы</div>
+          <label for="w-car">Марка авто</label>
+          <input id="w-car" type="text" placeholder="Например: Kia Rio 2021">
+          <label for="w-date">Желаемая дата</label>
+          <input id="w-date" type="date">
+        </div>
+
+        
+        <div class="w-page" data-page="2">
+          <div class="w-tit">Как с вами связаться?</div>
+          <div class="w-sub">подтверждение придёт звонком или сообщением</div>
+          <label for="w-name">Имя</label>
+          <input id="w-name" type="text" placeholder="Как к вам обращаться">
+          <label for="w-phone">Телефон</label>
+          <input id="w-phone" type="tel" placeholder="+7 (___) ___-__-__">
+          <div class="w-err" id="wErr2">Проверьте имя (от 2 символов) и телефон (от 10 цифр)</div>
+        </div>
+
+       
+        <div class="w-page" data-page="3">
+          <div class="w-done" id="wDone">
+            <div class="big-check">✓</div>
+            <h3>Окно забронировано</h3>
+            <p>Администратор перезвонит в течение часа и подтвердит время. До встречи в студии.</p>
+          </div>
+        </div>
+
+        <div class="w-summary" id="wSummary" style="display:none;"></div>
+
+        <div class="w-nav" id="wNav">
+          <button type="button" class="back" id="wBack" style="display:none;">← Назад</button>
+          <button type="button" class="next" id="wNext">Далее →</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <footer>
+    <span><b>REFLEX<i>.</i></b> · детейлинг-студия</span>
+    <div class="f-big">REFLEX</div>
+    <span>© 2026 · блеск — это дисциплина</span>
+  </footer>
+
+  
+  <div id="lightbox">
+    <button id="lbClose" aria-label="Закрыть">✕</button>
+    <div id="lbImg"></div>
+    <div id="lbCap"></div>
+    <div id="lbNav">
+      <button id="lbPrev" aria-label="Назад">←</button>
+      <button id="lbNext" aria-label="Вперёд">→</button>
+    </div>
+  </div>
+
+  <div id="toasts"></div>
+
+  <script>
+    
+    (function () {
+      const pct = document.getElementById('pct');
+      const bar = document.getElementById('lBar');
+      const loader = document.getElementById('loader');
+      let p = 0;
+      const t = setInterval(() => {
+        p += Math.random() * 14 + 4;
+        if (p >= 100) {
+          p = 100; clearInterval(t);
+          setTimeout(() => {
+            loader.classList.add('done');
+            startHero();
+          }, 350);
+        }
+        pct.textContent = Math.round(p) + '%';
+        bar.style.width = p + '%';
+      }, 130);
+    })();
+
+    
+    function startHero() {
+      const h = document.getElementById('heroTitle');
+      const text = h.dataset.text;
+      const words = text.split(' ');
+      words.forEach((word, wi) => {
+        const w = document.createElement('span');
+        w.className = 'w';
+        [...word].forEach((ch, ci) => {
+          const s = document.createElement('span');
+          s.className = 'ch';
+          s.textContent = ch;
+          s.style.transitionDelay = (wi * 0.12 + ci * 0.035) + 's';
+          if (wi === 3) { // слово «первое» — акцент
+            s.style.background = 'linear-gradient(100deg, #ff9d1c, #ffd9a0)';
+            s.style.webkitBackgroundClip = 'text';
+            s.style.backgroundClip = 'text';
+            s.style.color = 'transparent';
+          }
+          w.appendChild(s);
+        });
+        h.appendChild(w);
+        if (wi < words.length - 1) h.appendChild(document.createTextNode(' '));
+      });
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        h.querySelectorAll('.ch').forEach(c => c.classList.add('go'));
+      }));
+    }
+
+    
+    setInterval(() => {
+      document.getElementById('clock').textContent = new Date().toLocaleTimeString('ru-RU');
+    }, 1000);
+
+   
+    const bar = document.getElementById('bar');
+    const hdr = document.getElementById('hdr');
+    window.addEventListener('scroll', () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      bar.style.width = (scrollY / max * 100) + '%';
+      hdr.classList.toggle('solid', scrollY > 60);
+    }, { passive: true });
+
+    
+    const cur = document.getElementById('cur');
+    const ring = document.getElementById('curRing');
+    const spot = document.getElementById('spot');
+    let mx = -999, my = -999, rx = -999, ry = -999;
+    document.addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      cur.style.left = mx + 'px';
+      cur.style.top = my + 'px';
+      spot.style.left = mx + 'px';
+      spot.style.top = my + 'px';
+    });
+    (function loop() {
+      rx += (mx - rx) * 0.14;
+      ry += (my - ry) * 0.14;
+      ring.style.left = rx + 'px';
+      ring.style.top = ry + 'px';
+      requestAnimationFrame(loop);
+    })();
+    
+    document.addEventListener('mouseover', e => {
+      if (e.target.closest('a, button, .opt, summary, .shot, details')) ring.classList.add('big');
+    });
+    document.addEventListener('mouseout', e => {
+      if (e.target.closest('a, button, .opt, summary, .shot, details')) ring.classList.remove('big');
+    });
+
+    
+    document.querySelectorAll('.magnetic').forEach(el => {
+      el.addEventListener('mousemove', e => {
+        const r = el.getBoundingClientRect();
+        const x = e.clientX - r.left - r.width / 2;
+        const y = e.clientY - r.top - r.height / 2;
+        el.style.transform = `translate(${x * 0.18}px, ${y * 0.18}px)`;
+      });
+      el.addEventListener('mouseleave', () => el.style.transform = '');
+    });
+
+    
+    const mobNav = document.getElementById('mobNav');
+    document.getElementById('burger').onclick = () => mobNav.classList.add('open');
+    document.getElementById('mobClose').onclick = () => mobNav.classList.remove('open');
+    mobNav.querySelectorAll('a').forEach(a => a.onclick = () => mobNav.classList.remove('open'));
+
+    
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('vis'); io.unobserve(e.target); }
+    }), { threshold: .1 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+    
+    const sIo = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      const el = e.target, target = +el.dataset.count, t0 = performance.now();
+      (function tick(now) {
+        const k = Math.min((now - t0) / 1600, 1);
+        el.textContent = Math.round(target * (1 - Math.pow(1 - k, 3))).toLocaleString('ru-RU');
+        if (k < 1) requestAnimationFrame(tick);
+      })(t0);
+      sIo.unobserve(el);
+    }), { threshold: .5 });
+    document.querySelectorAll('[data-count]').forEach(el => sIo.observe(el));
+
+    
+    document.querySelectorAll('.tilt').forEach(card => {
+      card.addEventListener('mousemove', e => {
+        const r = card.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width;
+        const py = (e.clientY - r.top) / r.height;
+        card.style.transform = `rotateY(${(px - .5) * 9}deg) rotateX(${(.5 - py) * 9}deg) translateY(-4px)`;
+        card.style.setProperty('--mx', px * 100 + '%');
+        card.style.setProperty('--my', py * 100 + '%');
+      });
+      card.addEventListener('mouseleave', () => card.style.transform = '');
+    });
+
+    
+    const OPTIONS = [
+      { n: 'Детейлинг-мойка', d: 'три фазы, швы и арки', p: 3500, h: 4 },
+      { n: 'Восстановительная полировка', d: '2 этапа, замер лака', p: 12000, h: 10 },
+      { n: 'Керамическое покрытие', d: '1 слой, 12 месяцев', p: 24000, h: 6 },
+      { n: 'Химчистка салона', d: 'экстрактор + пар', p: 9500, h: 8 },
+      { n: 'PPF передняя часть', d: 'капот, фары, зоны риска', p: 38000, h: 10 },
+      { n: 'Полировка фар', d: 'пара фар + лак', p: 3900, h: 2 },
+    ];
+    const optList = document.getElementById('optList');
+    const picked = new Set();
+    OPTIONS.forEach((o, i) => {
+      const el = document.createElement('div');
+      el.className = 'opt';
+      el.innerHTML = `<div class="box"></div><div class="nm">${o.n}<small>${o.d}</small></div><div class="pr">${o.p.toLocaleString('ru-RU')} ₽</div>`;
+      el.onclick = () => {
+        el.classList.toggle('on');
+        picked.has(i) ? picked.delete(i) : picked.add(i);
+        recalc();
+      };
+      optList.appendChild(el);
+    });
+    function recalc() {
+      let sum = 0, hours = 0;
+      picked.forEach(i => { sum += OPTIONS[i].p; hours += OPTIONS[i].h; });
+      
+      const disc = picked.size >= 3 ? 10 : 0;
+      const total = Math.round(sum * (1 - disc / 100));
+      document.getElementById('totalVal').textContent = total.toLocaleString('ru-RU');
+      document.getElementById('etaVal').textContent = hours ? '~' + hours + ' ч' : '—';
+      document.getElementById('discVal').textContent = disc + '%';
+    }
+    recalc();
+
+   
+    const ba = document.getElementById('baBox');
+    const baBefore = document.getElementById('baBefore');
+    const baHandle = document.getElementById('baHandle');
+    const baKnob = document.getElementById('baKnob');
+    let drag = false;
+    function setBA(x) {
+      const r = ba.getBoundingClientRect();
+      const p = Math.min(Math.max((x - r.left) / r.width, .06), .94);
+      baBefore.style.clipPath = `inset(0 ${100 - p * 100}% 0 0)`;
+      baHandle.style.left = baKnob.style.left = (p * 100) + '%';
+    }
+    ba.addEventListener('pointerdown', e => { drag = true; setBA(e.clientX); });
+    window.addEventListener('pointermove', e => { if (drag) setBA(e.clientX); });
+    window.addEventListener('pointerup', () => drag = false);
+   
+    const baIo = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      baIo.unobserve(e.target);
+      let t = 20, dir = 1;
+      const demo = setInterval(() => {
+        t += dir * 1.4;
+        if (t > 78) dir = -1;
+        if (t < 22) dir = 1;
+        if (!drag && document.querySelector('#baBox:hover') === null) {
+          setBA(r.left + r.width * t / 100);
+        }
+      }, 60);
+      setTimeout(() => clearInterval(demo), 5000);
+      function setBA(x) {
+        const r = ba.getBoundingClientRect();
+        const p = Math.min(Math.max((x - r.left) / r.width, .06), .94);
+        baBefore.style.clipPath = `inset(0 ${100 - p * 100}% 0 0)`;
+        baHandle.style.left = baKnob.style.left = (p * 100) + '%';
+      }
+    }), { threshold: .4 });
+    baIo.observe(ba);
+
+    
+    const proc = document.getElementById('proc');
+    const procFill = document.getElementById('procFill');
+    const psteps = proc.querySelectorAll('.pstep');
+    window.addEventListener('scroll', () => {
+      const r = proc.getBoundingClientRect();
+      const passed = Math.min(Math.max((innerHeight * .6 - r.top) / r.height, 0), 1);
+      procFill.style.height = (passed * 100) + '%';
+      psteps.forEach((s, i) => {
+        s.classList.toggle('lit', (i + .5) / psteps.length <= passed);
+      });
+    }, { passive: true });
+
+    
+    const SHOTS = [
+      { cat: 'polish',   cap: 'BMW 5 G30 — минус 92% рисков', sub: 'полировка · 2 этапа' },
+      { cat: 'ceramic',  cap: 'Toyota Land Cruiser 300',      sub: 'керамика · 2 слоя' },
+      { cat: 'interior', cap: 'VW Tiguan — после 5 лет семьи', sub: 'химчистка салона' },
+      { cat: 'polish',   cap: 'Mercedes CLS — глубина чёрного', sub: 'полировка · 3 этапа' },
+      { cat: 'ceramic',  cap: 'Audi Q7 — эффект «мокрого»',   sub: 'керамика + гидрофоб' },
+      { cat: 'interior', cap: 'Lexus RX — кожа как новая',    sub: 'кожа · чистка и питание' },
+    ];
+    const gal = document.getElementById('gal');
+    SHOTS.forEach((s, i) => {
+      const d = document.createElement('div');
+      d.className = 'shot reveal' + (i % 3 === 1 ? ' d1' : i % 3 === 2 ? ' d2' : '');
+      d.dataset.cat = s.cat;
+      d.innerHTML = `<div class="img"></div><div class="zoom">⤢</div><div class="cap"><span>${s.sub}</span><b>${s.cap}</b></div>`;
+      d.onclick = () => openLB(i);
+      gal.appendChild(d);
+      io.observe(d);
+    });
+    document.querySelectorAll('.filters button').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.filters button').forEach(b => b.classList.remove('on'));
+        btn.classList.add('on');
+        const f = btn.dataset.f;
+        document.querySelectorAll('.shot').forEach(s =>
+          s.classList.toggle('hide', f !== 'all' && s.dataset.cat !== f));
+        toast(f === 'all' ? 'Показаны все работы' : 'Фильтр: <b>' + btn.textContent + '</b>');
+      };
+    });
+    let lbI = 0;
+    const lb = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lbImg');
+    const lbCap = document.getElementById('lbCap');
+    function openLB(i) {
+      lbI = i;
+      lbImg.style.background = getComputedStyle(document.querySelectorAll('.shot .img')[i]).background;
+      lbCap.innerHTML = `<b>${SHOTS[i].cap}</b> · ${SHOTS[i].sub}`;
+      lb.classList.add('open');
+    }
+    document.getElementById('lbClose').onclick = () => lb.classList.remove('open');
+    lb.onclick = e => { if (e.target === lb) lb.classList.remove('open'); };
+    document.getElementById('lbNext').onclick = () => openLB((lbI + 1) % SHOTS.length);
+    document.getElementById('lbPrev').onclick = () => openLB((lbI - 1 + SHOTS.length) % SHOTS.length);
+    document.addEventListener('keydown', e => {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') lb.classList.remove('open');
+      if (e.key === 'ArrowRight') openLB((lbI + 1) % SHOTS.length);
+      if (e.key === 'ArrowLeft') openLB((lbI - 1 + SHOTS.length) % SHOTS.length);
+    });
+
+    
+    const REVIEWS = [
+      { q: 'Отдал машину «убитую» после трёх лет парковок — забрал такую, будто вчера из салона. Жаба давила потом ставить её под дождём.', who: 'Артём', car: 'BMW 5 G30' },
+      { q: 'Керамику делали жене на кроссовер. Прошла зима с реагентами — моется одной струёй, ни одного пятна.', who: 'Максим', car: 'Toyota RAV4' },
+      { q: 'Химчистка спасла салон после двух детей и собаки. Запах уехал вместе с прошлой жизнью авто. Что пообещали — то и сделали.', who: 'Наталья', car: 'VW Tiguan' },
+      { q: 'Показали замер лака до и после полировки — всё прозрачно, ни рубля сверху. Такого подхода не встречал.', who: 'Сергей', car: 'Mercedes CLS' },
+    ];
+    const deck = document.getElementById('deck');
+    REVIEWS.forEach((r, i) => {
+      const c = document.createElement('div');
+      c.className = 'revcard front';
+      c.innerHTML = `
+        <div class="ix">${String(i + 1).padStart(2, '0')} / ${String(REVIEWS.length).padStart(2, '0')}</div>
+        <p class="q">«${r.q}»</p>
+        <div class="who">— ${r.who}</div>
+        <div class="car">${r.car}</div>
+        <div class="stars">★★★★★</div>`;
+      deck.appendChild(c);
+    });
+    let rI = 0, rTimer;
+    function layoutDeck() {
+      const cards = deck.querySelectorAll('.revcard');
+      cards.forEach((c, i) => {
+        c.className = 'revcard';
+        const rel = (i - rI + REVIEWS.length) % REVIEWS.length;
+        if (rel === 0) c.classList.add('front');
+        else if (rel === 1) c.classList.add('back1');
+        else if (rel === 2) c.classList.add('back2');
+        else c.classList.add('off');
+      });
+    }
+    function nextRev(d = 1) {
+      rI = (rI + d + REVIEWS.length) % REVIEWS.length;
+      layoutDeck();
+      restart();
+    }
+    function restart() { clearInterval(rTimer); rTimer = setInterval(() => nextRev(1), 7000); }
+    document.getElementById('revNext').onclick = () => nextRev(1);
+    document.getElementById('revPrev').onclick = () => nextRev(-1);
+    layoutDeck(); restart();
+
+   
+    document.querySelectorAll('.faq details').forEach(d => {
+      d.addEventListener('toggle', () => {
+        if (d.open) document.querySelectorAll('.faq details').forEach(o => { if (o !== d) o.open = false; });
+      });
+    });
+
+   
+    let page = 0;
+    const wSel = new Map();
+    document.querySelectorAll('#wServices button').forEach(b => {
+      b.onclick = () => {
+        b.classList.toggle('on');
+        const k = b.dataset.n;
+        wSel.has(k) ? wSel.delete(k) : wSel.set(k, +b.dataset.p);
+        document.getElementById('wErr0').classList.remove('show');
+      };
+    });
+    const pages = document.querySelectorAll('.w-page');
+    const wSteps = document.querySelectorAll('#wSteps span');
+    const wBack = document.getElementById('wBack');
+    const wNext = document.getElementById('wNext');
+    function goPage(n) {
+      pages[page].classList.remove('on');
+      page = n;
+      pages[page].classList.add('on');
+      wSteps.forEach((s, i) => s.classList.toggle('done', i <= Math.min(n, 2)));
+      wBack.style.display = n > 0 && n < 3 ? '' : 'none';
+      wNext.textContent = n === 2 ? 'Забронировать ✓' : 'Далее →';
+      wNext.style.display = n === 3 ? 'none' : '';
+      document.getElementById('wSummary').style.display = n === 2 ? '' : 'none';
+      if (n === 2) fillSummary();
+    }
+    function fillSummary() {
+      const sum = [...wSel.values()].reduce((a, b) => a + b, 0);
+      const disc = wSel.size >= 3 ? 10 : 0;
+      const car = document.getElementById('w-car').value || '—';
+      const date = document.getElementById('w-date').value || 'уточним по телефону';
+      document.getElementById('wSummary').innerHTML =
+        `<div><span>Услуги</span><span>${[...wSel.keys()].join(', ') || '—'}</span></div>` +
+        `<div><span>Авто</span><span>${car}</span></div>` +
+        `<div><span>Дата</span><span>${date}</span></div>` +
+        `<div><span>Предварительно</span><span style="color:var(--amber); font-family:'Consolas',monospace;">${Math.round(sum * (1 - disc / 100)).toLocaleString('ru-RU')} ₽</span></div>`;
+    }
+    wNext.onclick = () => {
+      if (page === 0) {
+        if (wSel.size === 0) { document.getElementById('wErr0').classList.add('show'); return; }
+        goPage(1);
+      } else if (page === 1) {
+        goPage(2);
+      } else if (page === 2) {
+        const name = document.getElementById('w-name');
+        const phone = document.getElementById('w-phone');
+        const okN = name.value.trim().length >= 2;
+        const okP = phone.value.replace(/\D/g, '').length >= 10;
+        name.classList.toggle('err', !okN);
+        phone.classList.toggle('err', !okP);
+        document.getElementById('wErr2').classList.toggle('show', !(okN && okP));
+        if (okN && okP) {
+          fillSummary();
+          goPage(3);
+          document.getElementById('wDone').classList.add('show');
+          wSteps.forEach(s => s.classList.add('done'));
+          toast('Заявка <b>REFLEX</b> принята ✓');
+        }
+      }
+    };
+    wBack.onclick = () => { if (page > 0) goPage(page - 1); };
+    
+    document.getElementById('calcCta').addEventListener('click', () => {
+      const total = document.getElementById('totalVal').textContent;
+      if (total !== '0') toast('Смета <b>' + total + ' ₽</b> учтена в заявке');
+    });
+
+   
+    function toast(html) {
+      const box = document.getElementById('toasts');
+      const t = document.createElement('div');
+      t.className = 'toast';
+      t.innerHTML = html;
+      box.appendChild(t);
+      setTimeout(() => { t.style.opacity = '0'; t.style.transition = '.4s'; }, 3200);
+      setTimeout(() => t.remove(), 3700);
+    }
+    
+    setTimeout(() => toast('Студия <b>REFLEX</b> · боксы свободны, запись открыта'), 5200);
+  </script>
+
+</body>
+</html>
+
